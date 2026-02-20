@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Equipment Tracker</title>
+<style>
+    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:#f5f5f5; margin:0; padding:20px; }
+    .card { background:white; border-radius:12px; padding:20px; max-width:420px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+    h1 { text-align:center; margin-bottom:10px; }
+    .equipment-id { text-align:center; font-weight:bold; margin-bottom:20px; color:#555; }
+    .status { font-size:18px; margin-bottom:10px; }
+    .timestamp { font-size:14px; color:#777; margin-bottom:20px; }
+    button { width:100%; padding:18px; margin:10px 0; font-size:18px; border:none; border-radius:10px; cursor:pointer; }
+    .shop { background:#2ecc71; color:white; } .van { background:#3498db; color:white; } .job { background:#f39c12; color:white; }
+    input { width:100%; padding:14px; font-size:16px; margin-top:8px; border-radius:8px; border:1px solid #ccc; }
+    .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>Equipment Status</h1>
+    <div class="equipment-id" id="equipmentName">Loading...</div>
+    <div class="status" id="statusText">Status: Not Set</div>
+    <div class="timestamp" id="timeText"></div>
+
+    <button class="shop" onclick="setShop()">At Shop</button>
+    <button class="van" onclick="showVan()">In Van</button>
+    <div id="vanInput" class="hidden">
+        <input type="text" id="vanNumber" placeholder="Enter van number (ex: 209)" />
+        <button class="van" onclick="setVan()">Save Van</button>
+    </div>
+
+    <button class="job" onclick="showJob()">At Job Site</button>
+    <div id="jobInput" class="hidden">
+        <input type="text" id="jobAddress" placeholder="Enter job address" />
+        <button class="job" onclick="setJob()">Save Job Site</button>
+    </div>
+</div>
+
+<script>
+// Get equipment ID from URL
+function getEquipmentID() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('id') || 'Unknown Equipment';
+}
+
+const equipmentNameDiv = document.getElementById('equipmentName');
+const statusText = document.getElementById('statusText');
+const timeText = document.getElementById('timeText');
+
+const equipmentID = getEquipmentID();
+equipmentNameDiv.innerText = equipmentID;
+
+// Use localStorage key per equipment so each one tracks separately
+const storageKey = 'equipment_' + equipmentID;
+
+function getTime() { return new Date().toLocaleString(); }
+
+function saveStatus(text) {
+    statusText.innerText = 'Status: ' + text;
+    timeText.innerText = 'Last updated: ' + getTime();
+    localStorage.setItem(storageKey, JSON.stringify({status:text, time:timeText.innerText}));
+}
+
+function setShop() { hideInputs(); saveStatus('At Shop'); }
+function showVan() { hideInputs(); document.getElementById('vanInput').classList.remove('hidden'); }
+function setVan() { const van=document.getElementById('vanNumber').value; if(!van)return alert('Enter van number'); hideInputs(); saveStatus('In Van ' + van); }
+function showJob() { hideInputs(); document.getElementById('jobInput').classList.remove('hidden'); }
+function setJob() { const job=document.getElementById('jobAddress').value; if(!job)return alert('Enter job address'); hideInputs(); saveStatus('At Job Site: ' + job); }
+function hideInputs() { document.getElementById('vanInput').classList.add('hidden'); document.getElementById('jobInput').classList.add('hidden'); }
+
+// Load saved status
+const savedData = JSON.parse(localStorage.getItem(storageKey));
+if(savedData){ statusText.innerText='Status: '+savedData.status; timeText.innerText=savedData.time; }
+</script>
+</body>
+</html>
